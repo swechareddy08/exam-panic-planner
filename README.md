@@ -2,8 +2,7 @@
 
 Add your subjects, exam dates and confidence. Get an automatic day-by-day revision plan that puts weak subjects first.
 
-**Live demo:** _add your Netlify/Vercel link here_
-
+**Live demo:** https://strong-longma-ff652a.netlify.app/
 ## The problem
 When exams get close, students know the dates but not what to study today. They either panic, spend too long on subjects they already know, or run out of time for the weak ones.
 
