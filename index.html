@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Panic Planner – Your day-by-day revision plan</title>
+<meta name="description" content="Add your subjects, exam dates and confidence. Get an automatic day-by-day revision plan that puts weak subjects first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5FB;--ink:#1B1F3B;--muted:#5C6285;--card:#fff;--line:#DCDFF0;--accent:#4F36E8;--red:#E23D3D;--green:#12907A;--amber:#D98A0B}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.15}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 6px;font-family:Sora,sans-serif;font-weight:800}
+header small{font:500 .9rem Inter,sans-serif;color:var(--muted)}
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(2rem,6vw,3.2rem);letter-spacing:-.02em;max-width:17ch}
+.hero p{color:var(--muted);max-width:58ch;margin:12px 0 0;font-size:1.06rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+h2{font-size:1.5rem;margin:34px 0 4px}
+.sub{color:var(--muted);margin:0 0 4px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:10px 16px;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#3C26C9}
+button.ghost{border-color:var(--line);color:var(--muted);font-weight:500;padding:7px 12px;font-size:.9rem}
+button.ghost:hover{border-color:var(--ink);color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.grid .full{grid-column:1/-1}
+label{font-weight:600;font-size:.92rem;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#FBFBFF;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.hint{color:var(--muted);font-size:.87rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.today{border:2px solid var(--accent)}
+.today h3{font-size:1.3rem;margin-bottom:10px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task input{width:22px;height:22px;margin-top:3px;accent-color:var(--green);flex:none}
+.chip{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;color:#fff;margin-right:6px;vertical-align:1px}
+.hrs{color:var(--muted);font-size:.85rem;margin-left:4px}
+.warn{background:#FFF0F0;border:1px solid #F3B4B4;border-radius:10px;padding:12px 14px;margin:12px 0;color:#8C1D1D}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+.subs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.sub-card{border-top:5px solid var(--c);background:var(--card);border-radius:14px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px}
+.sub-top{display:flex;gap:12px;align-items:center}
+.sub-top h3{font-size:1.1rem}
+.ring{flex:none}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:8px;margin-top:4px}
+.b-red{background:#FDE5E5;color:#A21F1F}.b-amb{background:#FDF0D5;color:#8A5A00}.b-grn{background:#DDF3EC;color:#0B6552}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:.92rem;color:var(--muted)}
+.tl{list-style:none;padding:0;margin:8px 0 0}
+.tl li{padding:3px 0;font-size:.95rem}
+.tl input{width:18px;height:18px;accent-color:var(--green)}
+.plan-day{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.plan-day:first-child{border-top:0}
+.pd-date{font-weight:700}
+.pd-date small{display:block;color:var(--muted);font-weight:500}
+.exam{background:#FDE5E5;border-radius:8px;padding:6px 10px;font-weight:600;color:#A21F1F;margin-top:6px}
+.pt{padding:3px 0}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.plan-day{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span>Exam Panic Planner</span><small>Runs in your browser</small></header>
+
+  <section class="hero">
+    <h1>Exams close? Get a plan, not panic.</h1>
+    <p>Most students know their exam dates but not what to study today. Add your subjects and how confident you feel, and the planner builds a day-by-day schedule with your weak subjects first.</p>
+  </section>
+
+  <section class="card" id="formcard">
+    <h3 style="margin-bottom:12px">Add a subject</h3>
+    <div class="grid">
+      <div><label for="f-name">Subject name</label><input id="f-name" placeholder="e.g. Database Management"></div>
+      <div><label for="f-date">Exam date</label><input id="f-date" type="date"></div>
+      <div class="full"><label for="f-conf">How confident are you?</label>
+        <select id="f-conf">
+          <option value="1">1 – I know almost nothing</option>
+          <option value="2">2 – Weak</option>
+          <option value="3" selected>3 – Okay</option>
+          <option value="4">4 – Good</option>
+          <option value="5">5 – Strong, just revise</option>
+        </select></div>
+      <div class="full"><label for="f-topics">Topics (one per line, or separated by commas)</label>
+        <textarea id="f-topics" placeholder="Normalization&#10;SQL Joins&#10;Transactions"></textarea></div>
+    </div>
+    <div class="row">
+      <button class="primary" id="add">Add subject</button>
+      <button class="ghost" id="sample">Load sample data</button>
+      <button class="ghost" id="reset">Clear everything</button>
+    </div>
+    <div class="hint" id="msg" style="margin-top:8px" aria-live="polite"></div>
+  </section>
+
+  <h2>Today’s plan</h2>
+  <p class="sub" id="todaysub"></p>
+  <div class="card today" id="today"></div>
+
+  <h2>Your subjects</h2>
+  <p class="sub">Tick topics as you finish them. The plan updates by itself.</p>
+  <div class="subs" id="subs"></div>
+
+  <h2>Full day-by-day plan</h2>
+  <div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <label for="hours" style="margin:0">Hours I can study per day:</label>
+    <input id="hours" type="number" min="1" max="14" step="1" style="width:90px">
+    <span class="hint">Weak topics get more time. If you skip a day, tomorrow’s plan adjusts.</span>
+  </div>
+  <div id="warn"></div>
+  <div class="card" id="plan"></div>
+</div>
+
+<script>
+const COLORS = ['#4F36E8','#E2573D','#12907A','#C2358E','#D98A0B','#2F7BD9'];
+const KEY = 'exam-panic-planner-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+let state = load();
+
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.subjects)) return s; } catch(e){}
+  return {subjects:[], hours:4};
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+// ---------- date helpers ----------
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const parseDate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const daysTo = s => Math.round((parseDate(s) - today()) / 864e5);
+const addDays = n => { const d = today(); d.setDate(d.getDate()+n); return d; };
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const fmt = d => d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+const h1 = n => n.toFixed(1).replace('.0','');
+
+// ---------- planner logic ----------
+function buildPlan(){
+  const cap = state.hours, items = [];
+  state.subjects.forEach((s, si) => {
+    const left = daysTo(s.date);
+    if (left < 1) return;                       // exam today or already over
+    const weight = 6 - s.conf;                  // weaker subject = bigger weight
+    s.topics.forEach(t => {
+      if (t.done) return;
+      items.push({sid:s.id, si, tid:t.id, name:t.name, subj:s.name,
+                  hours: 0.5 * weight + 0.5,    // weak topics need more time
+                  deadline: left - 1,           // last study day = day before exam
+                  score: left / weight});       // lower score = more urgent
+    });
+  });
+  items.sort((a, b) => a.score - b.score);
+  const days = [], overflow = [];
+  items.forEach(it => {
+    for (let d = 0; d <= it.deadline && d < 90; d++) {
+      if (!days[d]) days[d] = {rem:cap, items:[]};
+      if (days[d].rem > 0) { days[d].items.push(it); days[d].rem -= it.hours; return; }
+    }
+    overflow.push(it);
+  });
+  return {days, overflow};
+}
+
+// ---------- rendering ----------
+function ring(p, color){
+  const C = 2 * Math.PI * 24, off = C * (1 - p);
+  return '<svg class="ring" width="62" height="62" viewBox="0 0 62 62" role="img" aria-label="' + Math.round(p*100) + ' percent done">' +
+    '<circle cx="31" cy="31" r="24" fill="none" stroke="#E6E8F5" stroke-width="7"/>' +
+    '<circle cx="31" cy="31" r="24" fill="none" stroke="' + color + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '" transform="rotate(-90 31 31)"/>' +
+    '<text x="31" y="35" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">' + Math.round(p*100) + '%</text></svg>';
+}
+const chip = (name, si) => '<span class="chip" style="background:' + COLORS[si % COLORS.length] + '">' + esc(name) + '</span>';
+
+function taskRow(it){
+  return '<label class="task" style="font-weight:400;margin:0"><input type="checkbox" data-t="' + it.tid + '" data-s="' + it.sid + '">' +
+    '<span>' + chip(it.subj, it.si) + esc(it.name) + '<span class="hrs">about ' + h1(it.hours) + ' h</span></span></label>';
+}
+
+function render(){
+  $('hours').value = state.hours;
+  const {days, overflow} = buildPlan();
+
+  // Today
+  const t0 = days[0] ? days[0].items : [];
+  if (!state.subjects.length) {
+    $('todaysub').textContent = '';
+    $('today').innerHTML = '<div class="empty">No subjects yet. Add one above, or press <b>Load sample data</b> to see how it works.</div>';
+  } else if (!t0.length) {
+    $('todaysub').textContent = '';
+    $('today').innerHTML = '<div class="empty">Nothing planned for today. Either every topic is done, or the exams are today or over.</div>';
+  } else {
+    const total = t0.reduce((a, i) => a + i.hours, 0);
+    $('todaysub').textContent = fmt(today()) + ' · ' + t0.length + ' topics · about ' + h1(total) + ' hours';
+    $('today').innerHTML = '<h3>Study these today</h3>' + t0.map(taskRow).join('');
+  }
+
+  // Overflow warning
+  $('warn').innerHTML = overflow.length
+    ? '<div class="warn"><b>' + overflow.length + ' topic' + (overflow.length > 1 ? 's' : '') + ' will not fit</b> before the exam at ' + state.hours + ' hours a day. Increase your daily hours: ' +
+      esc(overflow.slice(0,4).map(o => o.name + ' (' + o.subj + ')').join(', ')) + (overflow.length > 4 ? '…' : '') + '</div>' : '';
+
+  // Subject cards
+  $('subs').innerHTML = state.subjects.map((s, i) => {
+    const done = s.topics.filter(t => t.done).length, p = s.topics.length ? done / s.topics.length : 0, left = daysTo(s.date);
+    const c = COLORS[i % COLORS.length];
+    const b = left < 0 ? ['b-grn','Exam over'] : left === 0 ? ['b-red','Exam today'] : left <= 3 ? ['b-red', left + ' day' + (left>1?'s':'') + ' left'] : left <= 7 ? ['b-amb', left + ' days left'] : ['b-grn', left + ' days left'];
+    return '<div class="sub-card" style="--c:' + c + '"><div class="sub-top">' + ring(p, c) +
+      '<div><h3>' + esc(s.name) + '</h3><span class="badge ' + b[0] + '">' + b[1] + '</span> <span class="hint">confidence ' + s.conf + '/5</span></div></div>' +
+      '<details><summary>' + done + ' of ' + s.topics.length + ' topics done</summary><ul class="tl">' +
+      s.topics.map(t => '<li><label style="font-weight:400;margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" data-t="' + t.id + '" data-s="' + s.id + '"' + (t.done ? ' checked' : '') + '>' + esc(t.name) + '</label></li>').join('') +
+      '</ul></details><div class="row"><button class="ghost" data-del="' + s.id + '">Remove subject</button></div></div>';
+  }).join('');
+
+  // Full plan
+  const last = Math.max(-1, ...state.subjects.map(s => daysTo(s.date)));
+  let html = '';
+  for (let d = 0; d <= Math.min(last, 89); d++) {
+    const its = days[d] ? days[d].items : [];
+    const exams = state.subjects.filter(s => daysTo(s.date) === d);
+    if (!its.length && !exams.length) continue;
+    const dt = addDays(d);
+    html += '<div class="plan-day"><div class="pd-date">' + (d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : fmt(dt)) + '<small>' + (d <= 1 ? fmt(dt) : 'In ' + d + ' days') + '</small></div><div>' +
+      its.map(i => '<div class="pt">' + chip(i.subj, i.si) + esc(i.name) + '<span class="hrs">' + h1(i.hours) + ' h</span></div>').join('') +
+      exams.map(s => '<div class="exam">Exam: ' + esc(s.name) + '</div>').join('') + '</div></div>';
+  }
+  $('plan').innerHTML = html || '<div class="empty">Your plan will appear here once you add subjects with topics.</div>';
+}
+
+// ---------- actions ----------
+function addSubject(){
+  const name = $('f-name').value.trim(), date = $('f-date').value;
+  const topics = $('f-topics').value.split(/[\n,]+/).map(t => t.trim()).filter(Boolean);
+  const msg = $('msg');
+  if (!name) { msg.textContent = 'Enter a subject name.'; $('f-name').focus(); return; }
+  if (!date) { msg.textContent = 'Pick the exam date.'; $('f-date').focus(); return; }
+  if (daysTo(date) < 1) { msg.textContent = 'Pick an exam date from tomorrow onwards.'; return; }
+  if (!topics.length) { msg.textContent = 'Add at least one topic.'; $('f-topics').focus(); return; }
+  state.subjects.push({id:uid(), name, date, conf:+$('f-conf').value, topics:topics.map(n => ({id:uid(), name:n, done:false}))});
+  save(); render();
+  msg.textContent = name + ' added.';
+  $('f-name').value = ''; $('f-topics').value = ''; $('f-date').value = ''; $('f-conf').value = '3';
+}
+
+function sample(){
+  const mk = (name, n, conf, topics) => ({id:uid(), name, date:iso(addDays(n)), conf, topics:topics.map(t => ({id:uid(), name:t, done:false}))});
+  state.subjects = [
+    mk('Operating Systems', 4, 1, ['Process scheduling','Deadlocks','Memory management','Paging and segmentation','File systems']),
+    mk('Database Management', 7, 2, ['ER diagrams','Normalization','SQL joins','Transactions','Indexing']),
+    mk('Engineering Maths', 10, 4, ['Matrices','Laplace transforms','Fourier series','Probability'])
+  ];
+  state.hours = 4; save(); render();
+  $('msg').textContent = 'Sample data loaded. Try ticking a topic.';
+}
+
+$('add').onclick = addSubject;
+$('sample').onclick = sample;
+$('reset').onclick = () => { if (confirm('Remove all subjects and progress?')) { state = {subjects:[], hours:4}; save(); render(); $('msg').textContent = ''; } };
+$('hours').onchange = e => { state.hours = Math.max(1, Math.min(14, +e.target.value || 4)); save(); render(); };
+
+document.addEventListener('change', e => {
+  const cb = e.target.closest('input[data-t]');
+  if (!cb) return;
+  const s = state.subjects.find(x => x.id === cb.dataset.s);
+  const t = s && s.topics.find(x => x.id === cb.dataset.t);
+  if (t) { t.done = cb.checked; save(); render(); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-del]');
+  if (b) { state.subjects = state.subjects.filter(s => s.id !== b.dataset.del); save(); render(); }
+});
+
+$('f-date').min = iso(addDays(1));   // earliest exam date = tomorrow
+render();
+</script>
+</body>
+</html>
